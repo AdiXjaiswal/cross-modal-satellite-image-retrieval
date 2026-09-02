@@ -1,0 +1,4 @@
+- We uploaded the dataset on kaggle: [Dataset](https://www.kaggle.com/datasets/dozeradi007/paired-optical-sar-sentinel-12-images)
+- Dataset has 16 patches per scene
+- Dataset also consist a `metadata.csv`, which contains basic information about every patches (like longitude, latitude, split, parent scene, time difference between sentinel 1 and 2 images )
+- The size of the data is approx: 3.77 GB
