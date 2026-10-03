@@ -10,9 +10,15 @@ import torch
 from torch.utils.data import Dataset, DataLoader
 
 
-# Normalization constants — modality-specific, not a generic dtype scale
+# Normalization constants — modality-specific Z-score statistics
 S2_REFLECTANCE_SCALE = 10000.0       # Sentinel-2 SR reflectance is roughly 0-10000
 S1_DB_MIN, S1_DB_MAX = -50.0, 20.0    # matches the -50 no-data floor from the export pipeline
+
+# Channel Z-score mean & std statistics
+S2_MEAN = torch.tensor([0.13, 0.14, 0.15, 0.25]).view(4, 1, 1)
+S2_STD  = torch.tensor([0.08, 0.08, 0.09, 0.12]).view(4, 1, 1)
+S1_MEAN = torch.tensor([0.45, 0.40]).view(2, 1, 1)
+S1_STD  = torch.tensor([0.18, 0.15]).view(2, 1, 1)
 
 
 class PairedSatelliteDataset(Dataset):
@@ -33,23 +39,30 @@ class PairedSatelliteDataset(Dataset):
         row = self.df.iloc[idx]
 
         optical = self._load(row["optical_path"]).astype(np.float32) / S2_REFLECTANCE_SCALE
-
         sar = self._load(row["sar_path"]).astype(np.float32)
         sar = (sar - S1_DB_MIN) / (S1_DB_MAX - S1_DB_MIN)
         sar = np.clip(sar, 0.0, 1.0)
 
-        optical = torch.from_numpy(optical)  # (C, H, W) float32
-        sar = torch.from_numpy(sar)
+        optical = torch.from_numpy(optical)  # (4, H, W)
+        sar = torch.from_numpy(sar)          # (2, H, W)
 
+        # Apply spatial data augmentations synchronized across modalities
         if self.augment:
-            # One shared random decision applied to BOTH tensors — flipping
-            # them independently would break optical/SAR spatial alignment.
             if torch.rand(1).item() < 0.5:
                 optical = torch.flip(optical, dims=[-1])
                 sar = torch.flip(sar, dims=[-1])
             if torch.rand(1).item() < 0.5:
                 optical = torch.flip(optical, dims=[-2])
                 sar = torch.flip(sar, dims=[-2])
+            # Synchronized 90-degree rotations
+            k_rot = torch.randint(0, 4, (1,)).item()
+            if k_rot > 0:
+                optical = torch.rot90(optical, k_rot, dims=[-2, -1])
+                sar = torch.rot90(sar, k_rot, dims=[-2, -1])
+
+        # Z-score normalization for zero-mean unit-variance
+        optical = (optical - S2_MEAN) / S2_STD
+        sar = (sar - S1_MEAN) / S1_STD
 
         return optical, sar
 
