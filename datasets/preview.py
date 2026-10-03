@@ -50,8 +50,8 @@ def img_info(path):
     print("mean: ", arr.mean())
 
 if __name__ == "__main__":
-    optical_path="dataset_raw/optical/cell_12600.tif"
-    sar_path = "dataset_raw/sar/cell_12600.tif"
+    optical_path="H:/cross_modal_dataset/train/optical/cell_01754_p0000.tiff"
+    sar_path = "H:/cross_modal_dataset/train/sar/cell_01754_p0000.tiff"
 
     img_info(sar_path)
 
