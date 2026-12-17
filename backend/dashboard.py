@@ -50,6 +50,10 @@ def read_image(content: bytes, modality):
             if src.driver != "GTiff" or src.count != expected or (src.width, src.height) != (256, 256):
                 raise ValueError(f"Expected a 256 × 256 GeoTIFF with {expected} bands for {modality}.")
             arr = src.read().astype(np.float32)
+    # Match the original SAR preprocessing lower bound.
+    if modality == "sar":
+        arr[np.isneginf(arr)] = S1_DB_MIN
+
     if not np.isfinite(arr).all():
         raise ValueError("The image contains non-finite values.")
     return arr
