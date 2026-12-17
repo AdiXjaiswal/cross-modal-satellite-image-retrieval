@@ -4,3 +4,19 @@ graphify-out/
 docs/
 notebooks/test.ipynb
 models/checkpoints
+# Dashboard-generated and local-only resources
+frontend/node_modules/
+backend/checkpoints/
+demo_data/
+.venv/
+*.pyc
+.env
+.env.*
+!.env.example
+evaluation/macbook/
+evaluation/pilot-query-latency.csv
+evaluation/pilot-summary.json
+evaluation/api-functional-tests.json
+evaluation/browser-functional-tests.json
+evaluation/browser-query-latency.csv
+evaluation/browser-summary.json
